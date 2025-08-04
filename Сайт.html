@@ -1,0 +1,1601 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Параметрическая модель себестоимости для строительства. Контролируйте затраты и увеличивайте прибыль на каждом объекте.">
+    <meta name="keywords" content="строительство, себестоимость, смета, инвестиции, экономия, BIM, управление проектами">
+    <title>Параметрическая модель себестоимости | Контроль затрат в строительстве</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0056b3;
+            --primary-light: #e6f0ff;
+            --secondary: #ff6b00;
+            --secondary-light: #fff0e6;
+            --dark: #333;
+            --gray: #666;
+            --light: #f8f9fa;
+            --danger: #dc3545;
+            --danger-light: #fce8e8;
+            --success: #28a745;
+            --success-light: #e6f7eb;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            --shadow-hover: 0 8px 20px rgba(0, 0, 0, 0.12);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Roboto', sans-serif;
+        }
+        
+        body {
+            line-height: 1.6;
+            color: var(--dark);
+            background-color: #fff;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+        
+        iframe {
+            border: none;
+        }
+        
+        /* Header */
+        header {
+            background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)), url('images/construction-site-header.jpg') no-repeat center center/cover;
+            color: white;
+            padding: 120px 0 100px;
+            text-align: center;
+            position: relative;
+        }
+        
+        header::after {
+            content: '';
+            position: absolute;
+            bottom: -50px;
+            left: 0;
+            right: 0;
+            height: 100px;
+            background: url('images/wave-divider.svg') center/cover no-repeat;
+            z-index: 1;
+        }
+        
+        header h1 {
+            font-size: 2.8rem;
+            margin-bottom: 20px;
+            font-weight: 700;
+            line-height: 1.2;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        header .subtitle {
+            font-size: 1.4rem;
+            max-width: 800px;
+            margin: 0 auto 30px;
+            font-weight: 300;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+        }
+        
+        .btn {
+            display: inline-block;
+            background: var(--secondary);
+            color: white;
+            padding: 15px 35px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+        
+        .btn::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to right, var(--secondary), #ff8c00);
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-hover);
+        }
+        
+        .btn:hover::after {
+            opacity: 1;
+        }
+        
+        .btn-outline {
+            background: transparent;
+            border: 2px solid white;
+            margin-left: 15px;
+        }
+        
+        .btn-outline:hover {
+            background: white;
+            color: var(--primary);
+        }
+        
+        .btn i {
+            margin-left: 8px;
+        }
+        
+        .video-btn {
+            display: inline-flex;
+            align-items: center;
+            margin-top: 20px;
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        
+        .video-btn i {
+            margin-right: 8px;
+            font-size: 1.2rem;
+        }
+        
+        /* Problem Section */
+        .problem-section {
+            padding: 100px 0 80px;
+            background-color: var(--light);
+            position: relative;
+        }
+        
+        .section-title {
+            text-align: center;
+            margin-bottom: 50px;
+            font-size: 2.2rem;
+            color: var(--primary);
+            position: relative;
+            display: inline-block;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            border-radius: 3px;
+        }
+        
+        .problem-content {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 40px;
+            align-items: center;
+        }
+        
+        .problem-text {
+            flex: 1;
+            min-width: 300px;
+        }
+        
+        .problem-image {
+            flex: 1;
+            min-width: 300px;
+            text-align: center;
+            position: relative;
+        }
+        
+        .problem-image img {
+            max-width: 100%;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            transition: transform 0.3s ease;
+        }
+        
+        .problem-image:hover img {
+            transform: scale(1.02);
+        }
+        
+        .problem-image .badge {
+            position: absolute;
+            top: -20px;
+            right: -20px;
+            background: var(--danger);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-weight: bold;
+            box-shadow: var(--shadow);
+            transform: rotate(5deg);
+        }
+        
+        .problem-text h3 {
+            font-size: 1.6rem;
+            margin-bottom: 20px;
+            color: var(--danger);
+            line-height: 1.3;
+        }
+        
+        .problem-list {
+            margin-bottom: 30px;
+        }
+        
+        .problem-list li {
+            margin-bottom: 15px;
+            list-style-type: none;
+            position: relative;
+            padding-left: 30px;
+            line-height: 1.5;
+        }
+        
+        .problem-list li:before {
+            content: '🔴';
+            position: absolute;
+            left: 0;
+            top: 2px;
+        }
+        
+        .highlight {
+            background-color: var(--primary-light);
+            padding: 30px;
+            border-radius: 8px;
+            border-left: 5px solid var(--primary);
+            margin: 40px 0;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .highlight::before {
+            content: '❗';
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            font-size: 2rem;
+            opacity: 0.1;
+        }
+        
+        .highlight p {
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* How it works */
+        .how-it-works {
+            padding: 80px 0;
+            background: url('images/dots-pattern.png') center/cover;
+        }
+        
+        .model-diagram {
+            max-width: 800px;
+            margin: 0 auto 50px;
+            text-align: center;
+        }
+        
+        .model-diagram img {
+            max-width: 100%;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+        }
+        
+        .steps {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            justify-content: center;
+            margin-top: 50px;
+        }
+        
+        .step {
+            flex: 1;
+            min-width: 280px;
+            text-align: center;
+            padding: 40px 25px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            border-top: 4px solid var(--primary);
+        }
+        
+        .step:hover {
+            transform: translateY(-10px);
+            box-shadow: var(--shadow-hover);
+        }
+        
+        .step::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+        }
+        
+        .step-icon {
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+            color: var(--primary);
+            background: var(--primary-light);
+            width: 80px;
+            height: 80px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+        
+        .step h3 {
+            margin-bottom: 15px;
+            color: var(--primary);
+            font-size: 1.3rem;
+        }
+        
+        .step p {
+            color: var(--gray);
+        }
+        
+        .feature {
+            margin-top: 60px;
+            padding: 30px;
+            background: var(--secondary-light);
+            border-radius: 10px;
+            text-align: center;
+            border-left: 5px solid var(--secondary);
+            position: relative;
+        }
+        
+        .feature::after {
+            content: '🌟 Фишка';
+            position: absolute;
+            top: -12px;
+            left: 20px;
+            background: var(--secondary);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+        
+        /* Benefits */
+        .benefits {
+            padding: 80px 0;
+            background-color: var(--light);
+        }
+        
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 40px 0;
+            box-shadow: var(--shadow);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .comparison-table th, .comparison-table td {
+            padding: 18px 15px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .comparison-table th {
+            background-color: var(--primary);
+            color: white;
+            font-weight: 500;
+        }
+        
+        .comparison-table tr:nth-child(even) {
+            background-color: #f5f5f5;
+        }
+        
+        .comparison-table tr:hover {
+            background-color: #eeeeee;
+        }
+        
+        .bad {
+            color: var(--danger);
+            font-weight: bold;
+        }
+        
+        .good {
+            color: var(--success);
+            font-weight: bold;
+        }
+        
+        .advantages {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 25px;
+            margin-top: 40px;
+        }
+        
+        .advantage {
+            flex: 1;
+            min-width: 250px;
+            padding: 25px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            transition: all 0.3s ease;
+        }
+        
+        .advantage:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-hover);
+        }
+        
+        .advantage-icon {
+            color: var(--secondary);
+            font-size: 1.8rem;
+            margin-top: 5px;
+            flex-shrink: 0;
+        }
+        
+        .advantage-content h4 {
+            margin-bottom: 10px;
+            color: var(--primary);
+        }
+        
+        /* Cases */
+        .cases {
+            padding: 80px 0;
+            background: url('images/case-studies-bg.jpg') center/cover fixed;
+            position: relative;
+            color: white;
+        }
+        
+        .cases::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 86, 179, 0.9);
+        }
+        
+        .cases .container {
+            position: relative;
+            z-index: 1;
+        }
+        
+        .cases .section-title {
+            color: white;
+        }
+        
+        .case-studies {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            margin-top: 50px;
+        }
+        
+        .case {
+            flex: 1;
+            min-width: 300px;
+            padding: 30px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .case:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-5px);
+        }
+        
+        .case h3 {
+            color: white;
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+        }
+        
+        .case-problem, .case-solution, .case-result {
+            margin-bottom: 20px;
+            position: relative;
+            padding-left: 30px;
+        }
+        
+        .case-problem:before {
+            content: '❌';
+            position: absolute;
+            left: 0;
+            top: 0;
+            font-size: 1.2rem;
+        }
+        
+        .case-solution:before {
+            content: '💡';
+            position: absolute;
+            left: 0;
+            top: 0;
+            font-size: 1.2rem;
+        }
+        
+        .case-result:before {
+            content: '✅';
+            position: absolute;
+            left: 0;
+            top: 0;
+            font-size: 1.2rem;
+        }
+        
+        .logos {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            justify-content: center;
+            margin-top: 50px;
+        }
+        
+        .logo {
+            width: 160px;
+            height: 90px;
+            background: rgba(255, 255, 255, 0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 5px;
+            padding: 15px;
+            transition: all 0.3s ease;
+        }
+        
+        .logo:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .logo img {
+            max-width: 100%;
+            max-height: 100%;
+            filter: grayscale(100%);
+            opacity: 0.7;
+            transition: all 0.3s ease;
+        }
+        
+        .logo:hover img {
+            filter: grayscale(0%);
+            opacity: 1;
+        }
+        
+        /* CTA */
+        .cta {
+            padding: 100px 0;
+            background: linear-gradient(135deg, var(--primary), #003366);
+            color: white;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .cta::before {
+            content: '';
+            position: absolute;
+            top: -50px;
+            left: -50px;
+            width: 200px;
+            height: 200px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 50%;
+        }
+        
+        .cta::after {
+            content: '';
+            position: absolute;
+            bottom: -100px;
+            right: -100px;
+            width: 300px;
+            height: 300px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 50%;
+        }
+        
+        .cta h2 {
+            margin-bottom: 30px;
+            font-size: 2.2rem;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .cta p {
+            max-width: 600px;
+            margin: 0 auto 40px;
+            font-size: 1.1rem;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .cta-form {
+            max-width: 500px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: var(--shadow-hover);
+            position: relative;
+            z-index: 1;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+            text-align: left;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--dark);
+            font-weight: 600;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .form-control:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(0, 86, 179, 0.2);
+            outline: none;
+        }
+        
+        .contact-methods {
+            margin-top: 40px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .contact-methods p {
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+        
+        .phone {
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin: 20px 0;
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px 25px;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+        }
+        
+        .phone:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.05);
+        }
+        
+        .social-links {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+        
+        .social-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 50px;
+            height: 50px;
+            background: white;
+            color: var(--primary);
+            border-radius: 50%;
+            font-size: 1.5rem;
+            transition: all 0.3s ease;
+        }
+        
+        .social-link:hover {
+            background: var(--secondary);
+            color: white;
+            transform: translateY(-3px) scale(1.1);
+        }
+        
+        /* FAQ */
+        .faq {
+            padding: 80px 0;
+            background-color: var(--light);
+        }
+        
+        .faq-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .faq-item {
+            margin-bottom: 25px;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+            border-left: 4px solid transparent;
+        }
+        
+        .faq-item:hover {
+            border-left-color: var(--primary);
+            box-shadow: var(--shadow-hover);
+        }
+        
+        .faq-question {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .faq-question i {
+            margin-right: 10px;
+            color: var(--secondary);
+        }
+        
+        /* Testimonials */
+        .testimonials {
+            padding: 80px 0;
+            background: url('images/testimonials-bg.jpg') center/cover fixed;
+            position: relative;
+        }
+        
+        .testimonials::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+        }
+        
+        .testimonials .container {
+            position: relative;
+            z-index: 1;
+        }
+        
+        .testimonials .section-title {
+            color: white;
+        }
+        
+        .testimonial-slider {
+            max-width: 800px;
+            margin: 50px auto 0;
+        }
+        
+        .testimonial {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 30px;
+            border-radius: 10px;
+            text-align: center;
+            margin: 0 15px;
+        }
+        
+        .testimonial-text {
+            font-size: 1.1rem;
+            font-style: italic;
+            margin-bottom: 20px;
+            position: relative;
+        }
+        
+        .testimonial-text::before,
+        .testimonial-text::after {
+            content: '"';
+            font-size: 2rem;
+            color: var(--secondary);
+            opacity: 0.3;
+            position: absolute;
+        }
+        
+        .testimonial-text::before {
+            top: -15px;
+            left: -10px;
+        }
+        
+        .testimonial-text::after {
+            bottom: -25px;
+            right: -10px;
+        }
+        
+        .testimonial-author {
+            font-weight: bold;
+            color: var(--primary);
+            margin-top: 20px;
+        }
+        
+        .testimonial-role {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+        
+        /* Video Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            width: 90%;
+            max-width: 900px;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 1.5rem;
+            color: white;
+            cursor: pointer;
+            background: rgba(0, 0, 0, 0.5);
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            z-index: 1;
+        }
+        
+        .video-container {
+            position: relative;
+            padding-bottom: 56.25%;
+            height: 0;
+            overflow: hidden;
+        }
+        
+        .video-container iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+        
+        /* Calculator */
+        .calculator {
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            max-width: 600px;
+            margin: 50px auto;
+        }
+        
+        .calculator h3 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: var(--primary);
+        }
+        
+        .calculator-result {
+            background: var(--success-light);
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 30px;
+            text-align: center;
+            font-size: 1.2rem;
+            display: none;
+        }
+        
+        .calculator-result strong {
+            color: var(--success);
+            font-size: 1.5rem;
+        }
+        
+        /* Footer */
+        footer {
+            padding: 70px 0 30px;
+            background-color: var(--dark);
+            color: white;
+            text-align: center;
+            position: relative;
+        }
+        
+        footer::before {
+            content: '';
+            position: absolute;
+            top: -50px;
+            left: 0;
+            right: 0;
+            height: 100px;
+            background: url('images/wave-divider-light.svg') center/cover no-repeat;
+        }
+        
+        .footer-content {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 40px;
+            justify-content: space-between;
+            text-align: left;
+            margin-bottom: 50px;
+        }
+        
+        .footer-column {
+            flex: 1;
+            min-width: 250px;
+        }
+        
+        .footer-column h3 {
+            color: white;
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+            position: relative;
+            padding-bottom: 10px;
+        }
+        
+        .footer-column h3::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 50px;
+            height: 3px;
+            background: var(--secondary);
+        }
+        
+        .footer-links {
+            list-style: none;
+        }
+        
+        .footer-links li {
+            margin-bottom: 10px;
+        }
+        
+        .footer-links a {
+            color: #ccc;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        
+        .footer-links a:hover {
+            color: white;
+            padding-left: 5px;
+        }
+        
+        .footer-cta {
+            margin-bottom: 40px;
+        }
+        
+        .footer-cta .btn {
+            margin-top: 20px;
+        }
+        
+        .footer-contacts {
+            margin-top: 30px;
+        }
+        
+        .footer-contacts p {
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .footer-contacts i {
+            color: var(--secondary);
+        }
+        
+        .copyright {
+            margin-top: 50px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.7);
+        }
+        
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.8s ease forwards;
+        }
+        
+        .delay-1 { animation-delay: 0.2s; }
+        .delay-2 { animation-delay: 0.4s; }
+        .delay-3 { animation-delay: 0.6s; }
+        
+        /* Responsive */
+        @media (max-width: 992px) {
+            header h1 {
+                font-size: 2.4rem;
+            }
+            
+            .section-title {
+                font-size: 2rem;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            header {
+                padding: 80px 0 60px;
+            }
+            
+            header h1 {
+                font-size: 2rem;
+            }
+            
+            header .subtitle {
+                font-size: 1.2rem;
+            }
+            
+            .btn {
+                padding: 12px 25px;
+                font-size: 1rem;
+            }
+            
+            .btn-outline {
+                margin-left: 0;
+                margin-top: 15px;
+            }
+            
+            .problem-content, .steps, .case-studies, .advantages, .footer-content {
+                flex-direction: column;
+            }
+            
+            .step, .case, .advantage {
+                width: 100%;
+            }
+            
+            .section-title {
+                font-size: 1.8rem;
+            }
+            
+            .phone {
+                font-size: 1.4rem;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .cta-form {
+                padding: 25px;
+            }
+            
+            .calculator {
+                padding: 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <h1 class="fade-in">Инвестиции в строительстве с «широко открытыми глазами»</h1>
+            <p class="subtitle fade-in delay-1">Выбирайте качественные решения по оптимальной себестоимости. Уверен сейчас – спокоен потом. Строительство на Ваших условиях</p>
+            <div class="fade-in delay-2">
+                <a href="#video" class="btn" id="watch-video-btn">Посмотреть видео <i class="fas fa-play"></i></a>
+            </div>
+            <a href="#how-it-works" class="video-btn fade-in delay-3">
+                <i class="fas fa-chevron-down"></i> Как это работает?
+            </a>
+        </div>
+    </header>
+
+    <!-- Problem Section -->
+    <section class="problem-section" id="problem">
+        <div class="container">
+            <h2 class="section-title">Строите дороже, чем планировали?</h2>
+            <div class="problem-content">
+                <div class="problem-text">
+                    <h3>Отрицание, осознание и принятие каждый раз вновь и вновь, надоело, устали?</h3>
+                    <p>Модель перестала «летать», но уже поздно…</p>
+                    
+                    <h3>Это происходит из-за:</h3>
+                    <ul class="problem-list">
+                        <li>Работаете с «мнимой» себестоимостью за м²</li>
+                        <li>Постоянно изменяете решения, а себестоимость не пересчитывается</li>
+                        <li>Из-за ошибок в сметах, неучтенных расходов и изменения цен себестоимость объекта часто превышает бюджет на <strong>20–40%</strong></li>
+                    </ul>
+                    
+                    <h3>Последствия:</h3>
+                    <ul class="problem-list">
+                        <li><strong>Убытки</strong> — неожиданные затраты "съедают" прибыль</li>
+                        <li><strong>Конфликты с Клиентами</strong> — пересмотр бюджета = срыв сроков</li>
+                        <li><strong>Ухудшение продукта</strong> — вынужденные оптимизации, привлечение некачественных подрядчиков</li>
+                    </ul>
+                    
+                    <div class="highlight">
+                        <p><strong>«Без точного контроля себестоимости вы теряете деньги на каждом объекте»</strong></p>
+                        <p>Управляйте себестоимостью и принимайте правильные решения на каждом этапе проекта. Выбор за Вами, перейти на новый уровень и начать управлять процессами жизненного цикла проекта, либо и дальше позволять устоявшимся процессам управлять Вашими вложениями (инвестициями).</p>
+                    </div>
+                </div>
+                <div class="problem-image">
+                    <div class="badge">-25% себестоимости</div>
+                    <img src="images/cost-structure.png" alt="Состав себестоимости" loading="lazy">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How it works -->
+    <section class="how-it-works" id="how-it-works">
+        <div class="container">
+            <h2 class="section-title">Как работает модель?</h2>
+            <p>Многолетний опыт сплоченной команды позволил сформировать понимание алгоритмов взаимодействий между собой более 10.000 параметров, влияющих на себестоимость. В структуру модели входят 7 основных групп (блоков) параметров преобразующихся в данные по статьям затрат. За счет высокого уровня детализации модель может адаптироваться под любые задачи и структуру организации.</p>
+            
+            <div class="model-diagram">
+                <img src="images/parametric-model.png" alt="Параметрическая модель себестоимости" loading="lazy">
+            </div>
+            
+            <div class="steps">
+                <div class="step">
+                    <div class="step-icon">1</div>
+                    <h3>Загружаете данные</h3>
+                    <p>Сметы, прайсы, объемы работ (поддержка Excel, 1С, Гранд-Смета)</p>
+                </div>
+                <div class="step">
+                    <div class="step-icon">2</div>
+                    <h3>Анализ в реальном времени</h3>
+                    <p>Платформа сравнивает фактические затраты с плановыми, находит отклонения</p>
+                </div>
+                <div class="step">
+                    <div class="step-icon">3</div>
+                    <h3>Отчеты и рекомендации</h3>
+                    <p>Готовые решения: где сократить расходы без потери качества</p>
+                </div>
+            </div>
+            
+            <div class="feature">
+                <p><strong>Определение зон риска</strong> еще до начала разработки проекта в рамках каждого из 7 параметрических модулей, что позволит Вам выявить проблемные места и заранее найти путь решения.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Benefits -->
+    <section class="benefits" id="benefits">
+        <div class="container">
+            <h2 class="section-title">Что вы получите?</h2>
+            
+            <table class="comparison-table">
+                <tr>
+                    <th>Параметр</th>
+                    <th>Обычный процесс</th>
+                    <th>С нашей платформой</th>
+                </tr>
+                <tr>
+                    <td>Точность расчетов</td>
+                    <td class="bad">±25% погрешность</td>
+                    <td class="good">Погрешность &lt;5%</td>
+                </tr>
+                <tr>
+                    <td>Контроль перерасходов</td>
+                    <td class="bad">Обнаруживается постфактум</td>
+                    <td class="good">Виден в реальном времени</td>
+                </tr>
+                <tr>
+                    <td>Сроки согласования смет</td>
+                    <td class="bad">2–4 недели</td>
+                    <td class="good">1–3 дня</td>
+                </tr>
+                <tr>
+                    <td>Адаптация к изменениям</td>
+                    <td class="bad">Затрагивает весь проект</td>
+                    <td class="good">Локальные корректировки</td>
+                </tr>
+            </table>
+            
+            <h3>Дополнительные преимущества:</h3>
+            <div class="advantages">
+                <div class="advantage">
+                    <div class="advantage-icon">
+                        <i class="fas fa-cube"></i>
+                    </div>
+                    <div class="advantage-content">
+                        <h4>Интеграция с BIM</h4>
+                        <p>Полный учет всех параметров объекта из BIM-модели для точных расчетов</p>
+                    </div>
+                </div>
+                <div class="advantage">
+                    <div class="advantage-icon">
+                        <i class="fas fa-file-alt"></i>
+                    </div>
+                    <div class="advantage-content">
+                        <h4>Автоматические отчеты</h4>
+                        <p>Прозрачность для заказчика = доверие и минимизация конфликтов</p>
+                    </div>
+                </div>
+                <div class="advantage">
+                    <div class="advantage-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="advantage-content">
+                        <h4>Прогнозирование</h4>
+                        <p>Точное предсказание затрат на всех этапах проекта</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Cases -->
+    <section class="cases" id="cases">
+        <div class="container">
+            <h2 class="section-title">Реальные результаты клиентов</h2>
+            
+            <div class="case-studies">
+                <div class="case">
+                    <h3>Компания: Застройщик жилого комплекса (Москва)</h3>
+                    <p class="case-problem">Перерасход бюджета на 18% из-за роста цен на металл.</p>
+                    <p class="case-solution">Платформа заранее предупредила о риске, предложила альтернативных поставщиков.</p>
+                    <p class="case-result">Сэкономили <strong>12,7 млн руб.</strong> на 1 объекте.</p>
+                </div>
+                <div class="case">
+                    <h3>Компания: Подрядчик дорожных работ (Казань)</h3>
+                    <p class="case-problem">Ошибки в сметах → штрафы за срыв сроков.</p>
+                    <p class="case-solution">Автоматизированный контроль всех расчетов.</p>
+                    <p class="case-result"><strong>Снижение ошибок на 90%</strong>, выход в прибыль.</p>
+                </div>
+                <div class="case">
+                    <h3>Компания: Девелопер ТЦ (Санкт-Петербург)</h3>
+                    <p class="case-problem">Неучтенные расходы увеличили бюджет на 27%.</p>
+                    <p class="case-solution">Выявление всех потенциальных затрат на ранней стадии.</p>
+                    <p class="case-result">Точность бюджета <strong>98%</strong>, сроки соблюдены.</p>
+                </div>
+            </div>
+            
+            <div class="logos">
+                <div class="logo">
+                    <img src="images/client-logo-1.png" alt="Логотип клиента 1" loading="lazy">
+                </div>
+                <div class="logo">
+                    <img src="images/client-logo-2.png" alt="Логотип клиента 2" loading="lazy">
+                </div>
+                <div class="logo">
+                    <img src="images/client-logo-3.png" alt="Логотип клиента 3" loading="lazy">
+                </div>
+                <div class="logo">
+                    <img src="images/client-logo-4.png" alt="Логотип клиента 4" loading="lazy">
+                </div>
+                <div class="logo">
+                    <img src="images/client-logo-5.png" alt="Логотип клиента 5" loading="lazy">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials -->
+    <section class="testimonials">
+        <div class="container">
+            <h2 class="section-title">Отзывы наших клиентов</h2>
+            
+            <div class="testimonial-slider">
+                <div class="testimonial">
+                    <div class="testimonial-text">
+                        После внедрения системы мы сократили перерасход бюджета на наших объектах с 25% до 3-5%. Теперь можем точно прогнозировать затраты и принимать обоснованные решения.
+                    </div>
+                    <div class="testimonial-author">Иван Петров</div>
+                    <div class="testimonial-role">Директор по строительству, "СтройГарант"</div>
+                </div>
+                <div class="testimonial">
+                    <div class="testimonial-text">
+                        Платформа помогла нам выявить скрытые резервы экономии. На одном только проекте жилого комплекса сэкономили 15 млн рублей, оптимизировав закупки материалов.
+                    </div>
+                    <div class="testimonial-author">Елена Смирнова</div>
+                    <div class="testimonial-role">Финансовый директор, "Домострой"</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Calculator -->
+    <section class="how-it-works">
+        <div class="container">
+            <div class="calculator" id="calculator">
+                <h3>Калькулятор экономии</h3>
+                <form id="economy-calculator">
+                    <div class="form-group">
+                        <label for="project-budget">Бюджет вашего проекта (руб.)</label>
+                        <input type="number" id="project-budget" class="form-control" placeholder="Например: 50 000 000" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="project-type">Тип проекта</label>
+                        <select id="project-type" class="form-control" required>
+                            <option value="">Выберите тип</option>
+                            <option value="1.2">Жилой комплекс</option>
+                            <option value="1.15">Торговый центр</option>
+                            <option value="1.1">Офисное здание</option>
+                            <option value="1.25">Дорожное строительство</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn">Рассчитать экономию</button>
+                </form>
+                <div class="calculator-result" id="calculator-result">
+                    Ваша потенциальная экономия: <strong id="economy-result">0 руб.</strong>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta" id="cta">
+        <div class="container">
+            <h2>Проверьте, сколько сможете сэкономить вы</h2>
+            <p>Оставьте заявку и получите индивидуальный расчет экономии для вашего проекта</p>
+            
+            <div class="cta-form">
+                <form id="lead-form">
+                    <div class="form-group">
+                        <label for="name">Ваше имя</label>
+                        <input type="text" id="name" class="form-control" placeholder="Иван Иванов" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="phone">Телефон</label>
+                        <input type="tel" id="phone" class="form-control" placeholder="+7 (___) ___-__-__" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input type="email" id="email" class="form-control" placeholder="example@mail.ru" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="budget">Бюджет проекта (руб.)</label>
+                        <input type="text" id="budget" class="form-control" placeholder="Например: 50 000 000">
+                    </div>
+                    <button type="submit" class="btn">Рассчитать экономию <i class="fas fa-calculator"></i></button>
+                </form>
+            </div>
+            
+            <div class="contact-methods">
+                <p>Или свяжитесь с нами другим удобным способом:</p>
+                <a href="tel:+74951234567" class="phone"><i class="fas fa-phone"></i> +7 (495) 123-45-67</a>
+                <p>Менеджер ответит за 5 минут</p>
+                
+                <div class="social-links">
+                    <a href="https://t.me/yourcompany" class="social-link" target="_blank"><i class="fab fa-telegram"></i></a>
+                    <a href="https://wa.me/79161234567" class="social-link" target="_blank"><i class="fab fa-whatsapp"></i></a>
+                    <a href="mailto:info@yourcompany.ru" class="social-link"><i class="fas fa-envelope"></i></a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="faq" id="faq">
+        <div class="container">
+            <h2 class="section-title">Часто задаваемые вопросы</h2>
+            
+            <div class="faq-container">
+                <div class="faq-item">
+                    <div class="faq-question"><i class="fas fa-question-circle"></i> «У нас своя методика расчета. Зачем ваша платформа?»</div>
+                    <p>Наша система не заменяет специалистов, а усиливает их: сокращает рутину и дает точные данные для принятия решений. Мы интегрируемся с вашими процессами, а не перестраиваем их.</p>
+                </div>
+                
+                <div class="faq-item">
+                    <div class="faq-question"><i class="fas fa-clock"></i> «Как быстро внедрить?»</div>
+                    <p>Подключение занимает 1 день. Обучение вашей команды — 2 часа. Мы предоставляем полную техническую поддержку на всех этапах внедрения.</p>
+                </div>
+                
+                <div class="faq-item">
+                    <div class="faq-question"><i class="fas fa-dollar-sign"></i> «Это дорого?»</div>
+                    <p>Стоимость начинается от 25 000 руб./месяц. В 90% случаев система окупается уже на первом объекте за счет выявленных перерасходов и оптимизаций.</p>
+                </div>
+                
+                <div class="faq-item">
+                    <div class="faq-question"><i class="fas fa-database"></i> Какие данные нужны для работы?</div>
+                    <p>Минимальный набор: сметы, прайс-листы, объемы работ. Мы работаем с Excel, 1С, Гранд-Смета и другими популярными форматами.</p>
+                </div>
+                
+                <div class="faq-item">
+                    <div class="faq-question"><i class="fas fa-shield-alt"></i> Безопасность данных</div>
+                    <p>Все данные хранятся на защищенных серверах в России. Мы заключаем NDA и обеспечиваем полную конфиденциальность вашей информации.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Video Modal -->
+    <div class="modal" id="video-modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <div class="video-container">
+                <iframe id="video-iframe" src="https://www.youtube.com/embed/dQw4w9WgXcQ?enablejsapi=1" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-column">
+                    <h3>О платформе</h3>
+                    <p>Параметрическая модель себестоимости — это современный инструмент для точного контроля затрат в строительстве, позволяющий увеличить прибыль на каждом объекте.</p>
+                </div>
+                
+                <div class="footer-column">
+                    <h3>Разделы</h3>
+                    <ul class="footer-links">
+                        <li><a href="#problem">Проблема</a></li>
+                        <li><a href="#how-it-works">Как это работает</a></li>
+                        <li><a href="#benefits">Преимущества</a></li>
+                        <li><a href="#cases">Кейсы</a></li>
+                        <li><a href="#faq">FAQ</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-column">
+                    <h3>Контакты</h3>
+                    <ul class="footer-links">
+                        <li><a href="tel:+74951234567"><i class="fas fa-phone"></i> +7 (495) 123-45-67</a></li>
+                        <li><a href="mailto:info@yourcompany.ru"><i class="fas fa-envelope"></i> info@yourcompany.ru</a></li>
+                        <li><a href="https://t.me/yourcompany" target="_blank"><i class="fab fa-telegram"></i> Telegram</a></li>
+                        <li><a href="https://wa.me/79161234567" target="_blank"><i class="fab fa-whatsapp"></i> WhatsApp</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="footer-cta">
+                <p><strong>«Каждый недоучтенный рубль в смете — это ваша потерянная прибыль. Начните контролировать затраты сегодня»</strong></p>
+                <a href="#cta" class="btn">Запросить коммерческое предложение</a>
+            </div>
+            
+            <div class="copyright">
+                <p>© 2023 Параметрическая модель себестоимости. Все права защищены.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Video Modal
+        const modal = document.getElementById('video-modal');
+        const btn = document.getElementById('watch-video-btn');
+        const span = document.getElementsByClassName('close-modal')[0];
+        const iframe = document.getElementById('video-iframe');
+        
+        btn.onclick = function(e) {
+            e.preventDefault();
+            modal.style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        }
+        
+        span.onclick = function() {
+            modal.style.display = 'none';
+            document.body.style.overflow = 'auto';
+            // Reset video when closing modal
+            iframe.src = iframe.src;
+        }
+        
+        window.onclick = function(event) {
+            if (event.target == modal) {
+                modal.style.display = 'none';
+                document.body.style.overflow = 'auto';
+                // Reset video when closing modal
+                iframe.src = iframe.src;
+            }
+        }
+        
+        // Calculator
+        const calculatorForm = document.getElementById('economy-calculator');
+        const calculatorResult = document.getElementById('calculator-result');
+        const economyResult = document.getElementById('economy-result');
+        
+        calculatorForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const budget = parseFloat(document.getElementById('project-budget').value);
+            const projectType = parseFloat(document.getElementById('project-type').value);
+            
+            if (budget && projectType) {
+                const economy = budget * 0.2 * projectType; // 20% savings multiplied by project type coefficient
+                economyResult.textContent = new Intl.NumberFormat('ru-RU', { 
+                    style: 'currency', 
+                    currency: 'RUB',
+                    maximumFractionDigits: 0
+                }).format(economy);
+                
+                calculatorResult.style.display = 'block';
+                
+                // Smooth scroll to result
+                calculatorResult.scrollIntoView({ behavior: 'smooth' });
+            }
+        });
+        
+        // Lead Form
+        const leadForm = document.getElementById('lead-form');
+        
+        leadForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Here you would typically send the form data to your server
+            // For demo purposes, we'll just show an alert
+            alert('Спасибо за заявку! Мы свяжемся с вами в ближайшее время.');
+            leadForm.reset();
+        });
+        
+        // Smooth scrolling for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                
+                const targetId = this.getAttribute('href');
+                if (targetId === '#') return;
+                
+                const targetElement = document.querySelector(targetId);
+                if (targetElement) {
+                    targetElement.scrollIntoView({
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+        
+        // Animation on scroll
+        const animateOnScroll = function() {
+            const elements = document.querySelectorAll('.fade-in');
+            
+            elements.forEach(element => {
+                const elementPosition = element.getBoundingClientRect().top;
+                const windowHeight = window.innerHeight;
+                
+                if (elementPosition < windowHeight - 100) {
+                    element.style.opacity = '1';
+                    element.style.transform = 'translateY(0)';
+                }
+            });
+        };
+        
+        window.addEventListener('scroll', animateOnScroll);
+        window.addEventListener('load', animateOnScroll);
+        
+        // Initialize animations
+        document.querySelectorAll('.fade-in').forEach(el => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(20px)';
+            el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+        });
+    </script>
+</body>
+</html>
